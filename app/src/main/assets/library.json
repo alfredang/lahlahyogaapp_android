@@ -1,0 +1,686 @@
+{
+  "poses" : [
+    {
+      "benefits" : [
+        "Improves posture",
+        "Builds body awareness",
+        "Strengthens thighs & ankles"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Beginner",
+      "focus" : "Grounding & posture",
+      "id" : "mountain",
+      "name" : "Mountain Pose",
+      "sanskrit" : "Tadasana",
+      "stance" : "Standing",
+      "steps" : [
+        "Stand with feet hip-width, weight even across both feet.",
+        "Engage thighs, lengthen the spine, relax the shoulders down.",
+        "Arms by your sides, palms forward. Breathe steady and tall."
+      ]
+    },
+    {
+      "benefits" : [
+        "Stretches hamstrings & calves",
+        "Calms the mind",
+        "Relieves lower-back tension"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Beginner",
+      "focus" : "Hamstring release",
+      "id" : "forward_fold",
+      "name" : "Standing Forward Fold",
+      "sanskrit" : "Uttanasana",
+      "stance" : "Standing",
+      "steps" : [
+        "From Mountain, hinge at the hips and fold forward.",
+        "Let the head hang heavy; soften the knees if needed.",
+        "Hold opposite elbows or rest hands on the floor."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens quads & glutes",
+        "Tones the core",
+        "Builds heat"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Intermediate",
+      "focus" : "Leg & core strength",
+      "id" : "chair",
+      "name" : "Chair Pose",
+      "sanskrit" : "Utkatasana",
+      "stance" : "Standing",
+      "steps" : [
+        "Feet together, bend the knees and sink the hips back.",
+        "Reach arms overhead alongside the ears.",
+        "Keep weight in the heels, chest lifted."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens legs",
+        "Opens chest & hips",
+        "Improves focus"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Intermediate",
+      "focus" : "Strength & stability",
+      "id" : "warrior1",
+      "name" : "Warrior I",
+      "sanskrit" : "Virabhadrasana I",
+      "stance" : "Standing",
+      "steps" : [
+        "Step one foot back, back toes at 45°.",
+        "Bend the front knee over the ankle.",
+        "Square the hips forward, reach arms overhead."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens legs & ankles",
+        "Opens hips & chest",
+        "Builds endurance"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Intermediate",
+      "focus" : "Stamina & openness",
+      "id" : "warrior2",
+      "name" : "Warrior II",
+      "sanskrit" : "Virabhadrasana II",
+      "stance" : "Standing",
+      "steps" : [
+        "From a wide stance, turn the front foot out 90°.",
+        "Bend the front knee, arms reach front and back at shoulder height.",
+        "Gaze over the front hand."
+      ]
+    },
+    {
+      "benefits" : [
+        "Stretches hips, hamstrings & spine",
+        "Opens the chest",
+        "Improves balance"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Intermediate",
+      "focus" : "Side-body stretch",
+      "id" : "triangle",
+      "name" : "Triangle Pose",
+      "sanskrit" : "Trikonasana",
+      "stance" : "Standing",
+      "steps" : [
+        "From a wide stance, reach the front hand forward then down.",
+        "Rest the hand on shin, block or floor.",
+        "Extend the top arm up; open the chest skyward."
+      ]
+    },
+    {
+      "benefits" : [
+        "Improves balance",
+        "Strengthens legs & core",
+        "Calms & centers the mind"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Beginner",
+      "focus" : "Balance & focus",
+      "id" : "tree",
+      "name" : "Tree Pose",
+      "sanskrit" : "Vrksasana",
+      "stance" : "Balancing",
+      "steps" : [
+        "Shift weight onto one foot.",
+        "Place the other foot on the calf or inner thigh (never the knee).",
+        "Bring palms together at the heart or overhead."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens ankles & calves",
+        "Stretches shoulders & upper back",
+        "Sharpens focus"
+      ],
+      "defaultHold" : 20,
+      "difficulty" : "Advanced",
+      "focus" : "Concentration",
+      "id" : "eagle",
+      "name" : "Eagle Pose",
+      "sanskrit" : "Garudasana",
+      "stance" : "Balancing",
+      "steps" : [
+        "Bend the knees, cross one thigh over the other.",
+        "Wrap the forearms, lifting the elbows.",
+        "Sink the hips and hold a steady gaze."
+      ]
+    },
+    {
+      "benefits" : [
+        "Stretches hamstrings, calves & shoulders",
+        "Strengthens arms",
+        "Energizes the body"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Beginner",
+      "focus" : "Full-body lengthening",
+      "id" : "downdog",
+      "name" : "Downward-Facing Dog",
+      "sanskrit" : "Adho Mukha Svanasana",
+      "stance" : "Inversion",
+      "steps" : [
+        "From hands and knees, tuck the toes and lift the hips up and back.",
+        "Press the floor away, lengthen the spine.",
+        "Let the heels reach toward the mat; soft knees are fine."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens the spine",
+        "Opens chest & shoulders",
+        "Eases back stiffness"
+      ],
+      "defaultHold" : 20,
+      "difficulty" : "Beginner",
+      "focus" : "Spine extension",
+      "id" : "cobra",
+      "name" : "Cobra Pose",
+      "sanskrit" : "Bhujangasana",
+      "stance" : "Prone",
+      "steps" : [
+        "Lie face-down, hands under the shoulders.",
+        "Press the tops of the feet down.",
+        "Lift the chest, keeping the elbows hugged in."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens arms & spine",
+        "Opens chest & lungs",
+        "Improves posture"
+      ],
+      "defaultHold" : 15,
+      "difficulty" : "Intermediate",
+      "focus" : "Chest opener",
+      "id" : "updog",
+      "name" : "Upward-Facing Dog",
+      "sanskrit" : "Urdhva Mukha Svanasana",
+      "stance" : "Prone",
+      "steps" : [
+        "From low plank, straighten the arms and roll the shoulders back.",
+        "Lift the thighs and hips off the floor.",
+        "Gaze forward and slightly up."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens core, arms & wrists",
+        "Builds whole-body stability",
+        "Improves posture"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Intermediate",
+      "focus" : "Core stability",
+      "id" : "plank",
+      "name" : "Plank Pose",
+      "sanskrit" : "Phalakasana",
+      "stance" : "Prone",
+      "steps" : [
+        "From hands and knees, step the feet back.",
+        "Stack shoulders over wrists, body in one line.",
+        "Engage the core and quads; gaze just past the hands."
+      ]
+    },
+    {
+      "benefits" : [
+        "Calms the nervous system",
+        "Gently stretches hips & back",
+        "Relieves fatigue"
+      ],
+      "defaultHold" : 45,
+      "difficulty" : "Beginner",
+      "focus" : "Rest & reset",
+      "id" : "child",
+      "name" : "Child's Pose",
+      "sanskrit" : "Balasana",
+      "stance" : "Restorative",
+      "steps" : [
+        "Kneel and sit the hips back toward the heels.",
+        "Fold forward, forehead toward the mat.",
+        "Extend the arms forward or rest them alongside the body."
+      ]
+    },
+    {
+      "benefits" : [
+        "Mobilizes the spine",
+        "Eases back tension",
+        "Links breath to movement"
+      ],
+      "defaultHold" : 15,
+      "difficulty" : "Beginner",
+      "focus" : "Spinal mobility",
+      "id" : "cat",
+      "name" : "Cat Pose",
+      "sanskrit" : "Marjaryasana",
+      "stance" : "Kneeling",
+      "steps" : [
+        "On hands and knees, exhale and round the spine.",
+        "Draw the navel up, tuck the chin.",
+        "Spread the shoulder blades wide."
+      ]
+    },
+    {
+      "benefits" : [
+        "Mobilizes the spine",
+        "Opens the chest",
+        "Warms the back body"
+      ],
+      "defaultHold" : 15,
+      "difficulty" : "Beginner",
+      "focus" : "Spinal mobility",
+      "id" : "cow",
+      "name" : "Cow Pose",
+      "sanskrit" : "Bitilasana",
+      "stance" : "Kneeling",
+      "steps" : [
+        "On hands and knees, inhale and drop the belly.",
+        "Lift the chest and tailbone.",
+        "Gaze gently forward and up."
+      ]
+    },
+    {
+      "benefits" : [
+        "Stretches hip flexors & quads",
+        "Opens the chest",
+        "Builds balance"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Beginner",
+      "focus" : "Hip flexor opener",
+      "id" : "lunge",
+      "name" : "Low Lunge",
+      "sanskrit" : "Anjaneyasana",
+      "stance" : "Kneeling",
+      "steps" : [
+        "Step one foot forward, lower the back knee.",
+        "Sink the hips forward and down.",
+        "Sweep the arms overhead and lift the chest."
+      ]
+    },
+    {
+      "benefits" : [
+        "Stretches hamstrings & spine",
+        "Calms the mind",
+        "Aids digestion"
+      ],
+      "defaultHold" : 45,
+      "difficulty" : "Intermediate",
+      "focus" : "Deep back stretch",
+      "id" : "seated_fold",
+      "name" : "Seated Forward Bend",
+      "sanskrit" : "Paschimottanasana",
+      "stance" : "Seated",
+      "steps" : [
+        "Sit with legs extended, flex the feet.",
+        "Hinge from the hips and reach forward.",
+        "Hold the shins, ankles or feet; keep the spine long."
+      ]
+    },
+    {
+      "benefits" : [
+        "Opens hips & inner thighs",
+        "Improves circulation",
+        "Soothes the mind"
+      ],
+      "defaultHold" : 45,
+      "difficulty" : "Beginner",
+      "focus" : "Hip opener",
+      "id" : "butterfly",
+      "name" : "Bound Angle",
+      "sanskrit" : "Baddha Konasana",
+      "stance" : "Seated",
+      "steps" : [
+        "Sit and bring the soles of the feet together.",
+        "Let the knees fall open.",
+        "Hold the feet and lengthen the spine tall."
+      ]
+    },
+    {
+      "benefits" : [
+        "Mobilizes the spine",
+        "Aids digestion",
+        "Relieves back tension"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Intermediate",
+      "focus" : "Spinal twist",
+      "id" : "seated_twist",
+      "name" : "Seated Twist",
+      "sanskrit" : "Ardha Matsyendrasana",
+      "stance" : "Seated",
+      "steps" : [
+        "Sit tall, cross one foot over the opposite thigh.",
+        "Inhale to lengthen, exhale to twist toward the bent knee.",
+        "Use the opposite elbow as gentle leverage."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens back & glutes",
+        "Opens the chest",
+        "Energizes the body"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Beginner",
+      "focus" : "Back & glute strength",
+      "id" : "bridge",
+      "name" : "Bridge Pose",
+      "sanskrit" : "Setu Bandhasana",
+      "stance" : "Supine",
+      "steps" : [
+        "Lie on your back, knees bent, feet hip-width.",
+        "Press the feet down and lift the hips.",
+        "Roll the shoulders under and clasp the hands if comfortable."
+      ]
+    },
+    {
+      "benefits" : [
+        "Releases the lower back",
+        "Stretches glutes & spine",
+        "Calms the body"
+      ],
+      "defaultHold" : 30,
+      "difficulty" : "Beginner",
+      "focus" : "Gentle release",
+      "id" : "supine_twist",
+      "name" : "Supine Twist",
+      "sanskrit" : "Supta Matsyendrasana",
+      "stance" : "Supine",
+      "steps" : [
+        "Lie on your back and hug one knee in.",
+        "Guide it across the body toward the floor.",
+        "Extend the opposite arm and turn the gaze away."
+      ]
+    },
+    {
+      "benefits" : [
+        "Relieves tired legs",
+        "Calms the nervous system",
+        "Improves circulation"
+      ],
+      "defaultHold" : 60,
+      "difficulty" : "Beginner",
+      "focus" : "Deep restoration",
+      "id" : "legs_up",
+      "name" : "Legs Up the Wall",
+      "sanskrit" : "Viparita Karani",
+      "stance" : "Restorative",
+      "steps" : [
+        "Sit beside a wall, then swing the legs up.",
+        "Rest the back on the floor, arms relaxed.",
+        "Soften and breathe slowly."
+      ]
+    },
+    {
+      "benefits" : [
+        "Deep relaxation",
+        "Integrates the practice",
+        "Reduces stress"
+      ],
+      "defaultHold" : 90,
+      "difficulty" : "Beginner",
+      "focus" : "Total relaxation",
+      "id" : "corpse",
+      "name" : "Corpse Pose",
+      "sanskrit" : "Savasana",
+      "stance" : "Restorative",
+      "steps" : [
+        "Lie flat on your back, legs relaxed open.",
+        "Arms by the sides, palms up.",
+        "Soften the whole body and let the breath settle."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens core & hip flexors",
+        "Improves balance",
+        "Builds focus"
+      ],
+      "defaultHold" : 20,
+      "difficulty" : "Advanced",
+      "focus" : "Core power",
+      "id" : "boat",
+      "name" : "Boat Pose",
+      "sanskrit" : "Navasana",
+      "stance" : "Seated",
+      "steps" : [
+        "Sit and lean back slightly, lift the feet.",
+        "Straighten the legs toward a V-shape if possible.",
+        "Reach the arms forward, chest lifted."
+      ]
+    }
+  ],
+  "sequences" : [
+    {
+      "id" : "sun_a",
+      "level" : "Beginner",
+      "name" : "Sun Salutation A",
+      "steps" : [
+        {
+          "poseID" : "mountain",
+          "seconds" : 20
+        },
+        {
+          "poseID" : "forward_fold",
+          "seconds" : 20
+        },
+        {
+          "poseID" : "plank",
+          "seconds" : 20
+        },
+        {
+          "poseID" : "cobra",
+          "seconds" : 20
+        },
+        {
+          "poseID" : "downdog",
+          "seconds" : 40
+        },
+        {
+          "poseID" : "forward_fold",
+          "seconds" : 20
+        },
+        {
+          "poseID" : "mountain",
+          "seconds" : 20
+        }
+      ],
+      "subtitle" : "The classic flowing warm-up"
+    },
+    {
+      "id" : "morning",
+      "level" : "Beginner",
+      "name" : "Morning Wake-Up",
+      "steps" : [
+        {
+          "poseID" : "child",
+          "seconds" : 40
+        },
+        {
+          "poseID" : "cat",
+          "seconds" : 20
+        },
+        {
+          "poseID" : "cow",
+          "seconds" : 20
+        },
+        {
+          "poseID" : "downdog",
+          "seconds" : 40
+        },
+        {
+          "poseID" : "lunge",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "forward_fold",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "mountain",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "tree",
+          "seconds" : 30
+        }
+      ],
+      "subtitle" : "Gentle flow to start the day"
+    },
+    {
+      "id" : "strength",
+      "level" : "Intermediate",
+      "name" : "Power & Strength",
+      "steps" : [
+        {
+          "poseID" : "chair",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "warrior1",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "warrior2",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "triangle",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "plank",
+          "seconds" : 40
+        },
+        {
+          "poseID" : "updog",
+          "seconds" : 20
+        },
+        {
+          "poseID" : "boat",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "bridge",
+          "seconds" : 30
+        }
+      ],
+      "subtitle" : "Build heat and stability"
+    },
+    {
+      "id" : "balance",
+      "level" : "Intermediate",
+      "name" : "Balance & Focus",
+      "steps" : [
+        {
+          "poseID" : "mountain",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "tree",
+          "seconds" : 40
+        },
+        {
+          "poseID" : "warrior2",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "eagle",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "triangle",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "boat",
+          "seconds" : 30
+        }
+      ],
+      "subtitle" : "Steady the body and the mind"
+    },
+    {
+      "id" : "evening",
+      "level" : "Beginner",
+      "name" : "Evening Wind-Down",
+      "steps" : [
+        {
+          "poseID" : "cat",
+          "seconds" : 20
+        },
+        {
+          "poseID" : "cow",
+          "seconds" : 20
+        },
+        {
+          "poseID" : "child",
+          "seconds" : 45
+        },
+        {
+          "poseID" : "seated_fold",
+          "seconds" : 45
+        },
+        {
+          "poseID" : "butterfly",
+          "seconds" : 45
+        },
+        {
+          "poseID" : "supine_twist",
+          "seconds" : 60
+        },
+        {
+          "poseID" : "legs_up",
+          "seconds" : 60
+        },
+        {
+          "poseID" : "corpse",
+          "seconds" : 90
+        }
+      ],
+      "subtitle" : "Release tension before sleep"
+    },
+    {
+      "id" : "hips",
+      "level" : "Intermediate",
+      "name" : "Hip Opener Flow",
+      "steps" : [
+        {
+          "poseID" : "downdog",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "lunge",
+          "seconds" : 40
+        },
+        {
+          "poseID" : "warrior2",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "triangle",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "butterfly",
+          "seconds" : 45
+        },
+        {
+          "poseID" : "seated_twist",
+          "seconds" : 30
+        },
+        {
+          "poseID" : "supine_twist",
+          "seconds" : 45
+        }
+      ],
+      "subtitle" : "Deep release for tight hips"
+    }
+  ]
+}
