@@ -21,6 +21,25 @@
     },
     {
       "benefits" : [
+        "Stretches the sides, shoulders & belly",
+        "Improves posture",
+        "Opens the breath"
+      ],
+      "defaultHold" : 15,
+      "difficulty" : "Beginner",
+      "focus" : "Full-length stretch",
+      "id" : "upward_salute",
+      "name" : "Upward Salute",
+      "sanskrit" : "Urdhva Hastasana",
+      "stance" : "Standing",
+      "steps" : [
+        "From Mountain, inhale and sweep the arms forward and up.",
+        "Reach through the fingertips, shoulders away from the ears.",
+        "Look up gently without dropping the head back."
+      ]
+    },
+    {
+      "benefits" : [
         "Stretches hamstrings & calves",
         "Calms the mind",
         "Relieves lower-back tension"
@@ -36,6 +55,25 @@
         "From Mountain, hinge at the hips and fold forward.",
         "Let the head hang heavy; soften the knees if needed.",
         "Hold opposite elbows or rest hands on the floor."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens the back",
+        "Stretches hamstrings",
+        "Links breath to movement"
+      ],
+      "defaultHold" : 15,
+      "difficulty" : "Beginner",
+      "focus" : "Long, flat back",
+      "id" : "half_lift",
+      "name" : "Half Lift",
+      "sanskrit" : "Ardha Uttanasana",
+      "stance" : "Standing",
+      "steps" : [
+        "From a forward fold, inhale and lift the chest halfway.",
+        "Slide the hands to the shins and lengthen the spine flat.",
+        "Look at the floor just ahead, neck long."
       ]
     },
     {
@@ -226,6 +264,25 @@
         "From hands and knees, step the feet back.",
         "Stack shoulders over wrists, body in one line.",
         "Engage the core and quads; gaze just past the hands."
+      ]
+    },
+    {
+      "benefits" : [
+        "Strengthens arms, shoulders & core",
+        "Builds control",
+        "Prepares for arm balances"
+      ],
+      "defaultHold" : 10,
+      "difficulty" : "Advanced",
+      "focus" : "Arm & core strength",
+      "id" : "low_plank",
+      "name" : "Low Plank",
+      "sanskrit" : "Chaturanga Dandasana",
+      "stance" : "Prone",
+      "steps" : [
+        "From Plank, shift the shoulders slightly forward of the wrists.",
+        "Lower slowly, elbows hugged in to the ribs.",
+        "Stop at elbow height, body in one line. Lower the knees if needed."
       ]
     },
     {
@@ -464,32 +521,64 @@
       "name" : "Sun Salutation A",
       "steps" : [
         {
+          "otherSide" : false,
           "poseID" : "mountain",
-          "seconds" : 20
+          "seconds" : 15
         },
         {
+          "otherSide" : false,
+          "poseID" : "upward_salute",
+          "seconds" : 10
+        },
+        {
+          "otherSide" : false,
           "poseID" : "forward_fold",
-          "seconds" : 20
+          "seconds" : 15
         },
         {
+          "otherSide" : false,
+          "poseID" : "half_lift",
+          "seconds" : 10
+        },
+        {
+          "otherSide" : false,
           "poseID" : "plank",
-          "seconds" : 20
+          "seconds" : 15
         },
         {
+          "otherSide" : false,
+          "poseID" : "low_plank",
+          "seconds" : 8
+        },
+        {
+          "otherSide" : false,
           "poseID" : "cobra",
-          "seconds" : 20
+          "seconds" : 12
         },
         {
+          "otherSide" : false,
           "poseID" : "downdog",
-          "seconds" : 40
+          "seconds" : 35
         },
         {
+          "otherSide" : false,
+          "poseID" : "half_lift",
+          "seconds" : 10
+        },
+        {
+          "otherSide" : false,
           "poseID" : "forward_fold",
-          "seconds" : 20
+          "seconds" : 15
         },
         {
+          "otherSide" : false,
+          "poseID" : "upward_salute",
+          "seconds" : 10
+        },
+        {
+          "otherSide" : false,
           "poseID" : "mountain",
-          "seconds" : 20
+          "seconds" : 15
         }
       ],
       "subtitle" : "The classic flowing warm-up"
@@ -500,36 +589,64 @@
       "name" : "Morning Wake-Up",
       "steps" : [
         {
+          "otherSide" : false,
           "poseID" : "child",
           "seconds" : 40
         },
         {
+          "otherSide" : false,
           "poseID" : "cat",
           "seconds" : 20
         },
         {
+          "otherSide" : false,
           "poseID" : "cow",
           "seconds" : 20
         },
         {
+          "otherSide" : false,
           "poseID" : "downdog",
-          "seconds" : 40
+          "seconds" : 30
         },
         {
+          "otherSide" : false,
           "poseID" : "lunge",
-          "seconds" : 30
+          "seconds" : 25
         },
         {
+          "otherSide" : false,
+          "poseID" : "downdog",
+          "seconds" : 15
+        },
+        {
+          "otherSide" : true,
+          "poseID" : "lunge",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : false,
           "poseID" : "forward_fold",
-          "seconds" : 30
+          "seconds" : 25
         },
         {
+          "otherSide" : false,
+          "poseID" : "upward_salute",
+          "seconds" : 10
+        },
+        {
+          "otherSide" : false,
           "poseID" : "mountain",
-          "seconds" : 30
+          "seconds" : 20
         },
         {
+          "otherSide" : false,
           "poseID" : "tree",
-          "seconds" : 30
+          "seconds" : 25
+        },
+        {
+          "otherSide" : true,
+          "poseID" : "tree",
+          "seconds" : 25
         }
       ],
       "subtitle" : "Gentle flow to start the day"
@@ -540,34 +657,67 @@
       "name" : "Power & Strength",
       "steps" : [
         {
+          "otherSide" : false,
           "poseID" : "chair",
           "seconds" : 30
         },
         {
+          "otherSide" : false,
           "poseID" : "warrior1",
-          "seconds" : 30
+          "seconds" : 25
         },
         {
+          "otherSide" : false,
           "poseID" : "warrior2",
-          "seconds" : 30
+          "seconds" : 25
         },
         {
+          "otherSide" : false,
           "poseID" : "triangle",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : true,
+          "poseID" : "warrior1",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : true,
+          "poseID" : "warrior2",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : true,
+          "poseID" : "triangle",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : false,
+          "poseID" : "plank",
           "seconds" : 30
         },
         {
-          "poseID" : "plank",
-          "seconds" : 40
+          "otherSide" : false,
+          "poseID" : "low_plank",
+          "seconds" : 10
         },
         {
+          "otherSide" : false,
           "poseID" : "updog",
+          "seconds" : 15
+        },
+        {
+          "otherSide" : false,
+          "poseID" : "downdog",
           "seconds" : 20
         },
         {
+          "otherSide" : false,
           "poseID" : "boat",
           "seconds" : 30
         },
         {
+          "otherSide" : false,
           "poseID" : "bridge",
           "seconds" : 30
         }
@@ -580,26 +730,52 @@
       "name" : "Balance & Focus",
       "steps" : [
         {
+          "otherSide" : false,
           "poseID" : "mountain",
-          "seconds" : 30
+          "seconds" : 20
         },
         {
+          "otherSide" : false,
           "poseID" : "tree",
-          "seconds" : 40
+          "seconds" : 30
         },
         {
+          "otherSide" : true,
+          "poseID" : "tree",
+          "seconds" : 30
+        },
+        {
+          "otherSide" : false,
           "poseID" : "warrior2",
-          "seconds" : 30
+          "seconds" : 25
         },
         {
+          "otherSide" : true,
+          "poseID" : "warrior2",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : false,
           "poseID" : "eagle",
-          "seconds" : 30
+          "seconds" : 25
         },
         {
+          "otherSide" : true,
+          "poseID" : "eagle",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : false,
           "poseID" : "triangle",
-          "seconds" : 30
+          "seconds" : 25
         },
         {
+          "otherSide" : true,
+          "poseID" : "triangle",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : false,
           "poseID" : "boat",
           "seconds" : 30
         }
@@ -612,36 +788,49 @@
       "name" : "Evening Wind-Down",
       "steps" : [
         {
+          "otherSide" : false,
           "poseID" : "cat",
           "seconds" : 20
         },
         {
+          "otherSide" : false,
           "poseID" : "cow",
           "seconds" : 20
         },
         {
+          "otherSide" : false,
           "poseID" : "child",
-          "seconds" : 45
+          "seconds" : 40
         },
         {
+          "otherSide" : false,
           "poseID" : "seated_fold",
-          "seconds" : 45
+          "seconds" : 50
         },
         {
+          "otherSide" : false,
           "poseID" : "butterfly",
-          "seconds" : 45
+          "seconds" : 40
         },
         {
+          "otherSide" : false,
           "poseID" : "supine_twist",
-          "seconds" : 60
+          "seconds" : 40
         },
         {
+          "otherSide" : true,
+          "poseID" : "supine_twist",
+          "seconds" : 40
+        },
+        {
+          "otherSide" : false,
           "poseID" : "legs_up",
           "seconds" : 60
         },
         {
+          "otherSide" : false,
           "poseID" : "corpse",
-          "seconds" : 90
+          "seconds" : 75
         }
       ],
       "subtitle" : "Release tension before sleep"
@@ -652,32 +841,64 @@
       "name" : "Hip Opener Flow",
       "steps" : [
         {
+          "otherSide" : false,
           "poseID" : "downdog",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : false,
+          "poseID" : "lunge",
           "seconds" : 30
         },
         {
+          "otherSide" : false,
+          "poseID" : "warrior2",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : false,
+          "poseID" : "triangle",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : true,
           "poseID" : "lunge",
+          "seconds" : 30
+        },
+        {
+          "otherSide" : true,
+          "poseID" : "warrior2",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : true,
+          "poseID" : "triangle",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : false,
+          "poseID" : "butterfly",
           "seconds" : 40
         },
         {
-          "poseID" : "warrior2",
-          "seconds" : 30
-        },
-        {
-          "poseID" : "triangle",
-          "seconds" : 30
-        },
-        {
-          "poseID" : "butterfly",
-          "seconds" : 45
-        },
-        {
+          "otherSide" : false,
           "poseID" : "seated_twist",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : true,
+          "poseID" : "seated_twist",
+          "seconds" : 25
+        },
+        {
+          "otherSide" : false,
+          "poseID" : "supine_twist",
           "seconds" : 30
         },
         {
+          "otherSide" : true,
           "poseID" : "supine_twist",
-          "seconds" : 45
+          "seconds" : 30
         }
       ],
       "subtitle" : "Deep release for tight hips"

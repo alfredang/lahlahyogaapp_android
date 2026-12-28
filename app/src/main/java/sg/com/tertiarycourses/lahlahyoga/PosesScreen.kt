@@ -150,10 +150,10 @@ private fun FilterFigure(title: String, motion: Motion, on: Boolean, onClick: ()
 fun PoseScreen(pose: Pose, onBack: () -> Unit) {
     val still = LocalContext.current.reducesMotion()
     val motion = pose.motion
-    val clock = remember(pose.id) { DemoClock(!still, if (still) motion.timeOfKey(motion.keys.lastIndex) else 0.0) }
+    val clock = remember(pose.id) { DemoClock(motion, still) }
     var mirrored by rememberSaveable(pose.id) { mutableStateOf(false) }
     val now = rememberNow()
-    OnFrame(clock.playing) { clock.advance(it) }
+    OnFrame(clock.moving) { clock.advance(it) }
     val screen = LocalConfiguration.current
     val wide = screen.screenWidthDp >= 840 && screen.screenWidthDp > screen.screenHeightDp
     val tablet = screen.screenWidthDp >= 600
@@ -168,13 +168,13 @@ fun PoseScreen(pose: Pose, onBack: () -> Unit) {
         TopBar(pose.name, onBack)
         Box(Modifier.verticalScroll(rememberScrollState()).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             if (wide) Row(Modifier.widthIn(max = 1280.dp).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Stage(pose, clock, mirrored, height, { mirrored = !mirrored }, Modifier.weight(1f))
+                DemoCard(pose, clock, mirrored, height, { mirrored = !mirrored }, Modifier.weight(1f))
                 Column(Modifier.width(360.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Steps(motion, clock, mirrored)
                     Feel(pose, now)
                 }
             } else Column(Modifier.widthIn(max = if (tablet) 1000.dp else 640.dp).padding(16.dp, 4.dp, 16.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Stage(pose, clock, mirrored, height, { mirrored = !mirrored })
+                DemoCard(pose, clock, mirrored, height, { mirrored = !mirrored })
                 Steps(motion, clock, mirrored)
                 Feel(pose, now)
             }
@@ -183,9 +183,9 @@ fun PoseScreen(pose: Pose, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Stage(pose: Pose, clock: DemoClock, mirrored: Boolean, height: Int, onMirror: () -> Unit, modifier: Modifier = Modifier) {
+private fun DemoCard(pose: Pose, clock: DemoClock, mirrored: Boolean, height: Int, onMirror: () -> Unit, modifier: Modifier = Modifier) {
     val motion = pose.motion
-    val index by remember(pose.id) { derivedStateOf { motion.frame(clock.time).index } }
+    val index by remember(clock) { derivedStateOf { clock.index } }
     Column(modifier.fillMaxWidth().card().padding(16.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(pose.sanskrit, Modifier.weight(1f), Theme.mutedInk, 15.sp, FontStyle.Italic)
@@ -193,16 +193,16 @@ private fun Stage(pose: Pose, clock: DemoClock, mirrored: Boolean, height: Int, 
             Text("${pose.hold} s", Modifier.padding(end = 6.dp), Theme.ink, 15.sp, fontWeight = FontWeight.SemiBold)
             Pips(pose.level)
         }
-        Figure(motion, Modifier.fillMaxWidth().height(height.dp).semantics {
+        Figure(motion.stage, Modifier.fillMaxWidth().height(height.dp).semantics {
             contentDescription = "Animated demo of ${pose.name}. " + pose.steps.joinToString(" ")
-        }, mirrored, showsPath = true) { motion.frame(clock.time) }
+        }, mirrored, showsPath = true) { clock.frame }
         Text(motion.keys[index].cue, color = Theme.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(26.dp)) {
             Toggle(Icons.Filled.SlowMotionVideo, "Slow motion", clock.slow) { clock.slow = !clock.slow }
             RoundButton(if (clock.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                 if (clock.playing) "Pause demo" else "Play demo", 64.dp, Theme.ember, Theme.onEmber, 32.dp) { clock.playing = !clock.playing }
             if (motion.sides) Toggle(Icons.Filled.SwapHoriz, "Other side", mirrored, onMirror)
-            else Toggle(Icons.Filled.Replay, "Start again", false) { clock.time = 0.0; clock.playing = true }
+            else Toggle(Icons.Filled.Replay, "Start again", false) { clock.restart() }
         }
     }
 }
@@ -216,13 +216,13 @@ private fun Toggle(icon: androidx.compose.ui.graphics.vector.ImageVector, label:
 /** The steps as pictures; tapping one jumps the demo there. */
 @Composable
 private fun Steps(motion: Motion, clock: DemoClock, mirrored: Boolean) {
-    val current by remember(motion.id) { derivedStateOf { motion.frame(clock.time).index } }
+    val current by remember(clock) { derivedStateOf { clock.index } }
     val shape = RoundedCornerShape(14.dp)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         motion.keys.forEachIndexed { i, key ->
             val on = i == current
             Column(
-                Modifier.weight(1f).clip(shape).clickable { clock.time = motion.timeOfKey(i) }
+                Modifier.weight(1f).clip(shape).clickable { clock.show(i) }
                     .clearAndSetSemantics { contentDescription = "Step ${i + 1}: ${key.cue}"; selected = on },
                 Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
             ) {

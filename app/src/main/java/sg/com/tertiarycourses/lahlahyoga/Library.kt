@@ -21,22 +21,29 @@ class Pose(
     val benefits: List<String>, val steps: List<String>, val hold: Int, val motion: Motion,
 )
 
-class FlowStep(val pose: Pose, val seconds: Int)
+/** [seconds] includes the way into the pose. */
+class FlowStep(val pose: Pose, val seconds: Int, val otherSide: Boolean) {
+    val title = if (otherSide) "${pose.name}, other side" else pose.name
+}
 
-class Flow(val id: String, val name: String, val subtitle: String, val level: Level, val steps: List<FlowStep>) {
+class Flow(val id: String, val name: String, val subtitle: String, val level: Level, val steps: List<FlowStep>,
+           /** The whole flow as one movement, step for step (checked by the unit tests). */
+           val motion: FlowMotion) {
     val totalSeconds = steps.sumOf { it.seconds }
     val minutes = (totalSeconds / 60.0).roundToInt()
 }
 
 /** Poses and flows from assets/library.json (exported from the iOS app) with their demos from motions.json. */
 class Library(libraryJson: String, motionsJson: String) {
-    private val motions = Motion.parse(motionsJson).associateBy { it.id }
     val poses: List<Pose>
     val flows: List<Flow>
     private val byId: Map<String, Pose>
 
     init {
         val root = JSONObject(libraryJson)
+        val content = Motions(motionsJson)
+        val motions = content.demos.associateBy { it.id }
+        val movements = content.flows.associateBy { it.id }
         poses = root.getJSONArray("poses").objects().map { o ->
             Pose(
                 o.getString("id"), o.getString("name"), o.getString("sanskrit"),
@@ -48,7 +55,8 @@ class Library(libraryJson: String, motionsJson: String) {
         byId = poses.associateBy { it.id }
         flows = root.getJSONArray("sequences").objects().map { o ->
             Flow(o.getString("id"), o.getString("name"), o.getString("subtitle"), Level.valueOf(o.getString("level").uppercase()),
-                o.getJSONArray("steps").objects().map { FlowStep(pose(it.getString("poseID")), it.getInt("seconds")) })
+                o.getJSONArray("steps").objects().map { FlowStep(pose(it.getString("poseID")), it.getInt("seconds"), it.getBoolean("otherSide")) },
+                movements.getValue(o.getString("id")))
         }
     }
 
@@ -73,6 +81,12 @@ data class Session(
     val next get() = flow.steps.getOrNull(index + 1)
     val remaining get() = max(0, ceil(step.seconds - elapsed).toInt())
     val progress get() = min(1.0, elapsed / step.seconds)
+
+    /** The figure now. The flow is one movement, so each step starts from the pose before it. */
+    val movement get() = flow.motion.steps[index]
+    val frame get() = movement.frame(elapsed, step.seconds.toDouble())
+    /** Seconds in the finished pose; negative while still moving into it. */
+    val held get() = elapsed - movement.entryTime
 
     fun advance(seconds: Double): Session {
         if (!running || finished || seconds <= 0) return this

@@ -41,18 +41,20 @@ private class Ball(val c: Pt, val r: Double)
 
 /** Draws one frame of a demo. Mirrors FigureRenderer.swift in the iOS app; change both together. */
 class FigureRenderer(
-    private val motion: Motion,
+    private val stage: Stage,
     private val palette: FigurePalette,
     private val mirrored: Boolean = false,
     private val showsMat: Boolean = true,
     private val showsPath: Boolean = false,
+    /** Where the pose is felt, and 0…1 for the strength of the glow there. */
+    private val zones: List<FeelZone> = emptyList(),
     private val feel: Double = 0.0,
 ) {
     fun DrawScope.drawFigure(frame: MotionFrame) {
-        val b = motion.box
+        val b = stage.box
         val width = max(b[2] - b[0], 96.0)
         val height = max(b[3] - b[1], 96.0)
-        val floor = if (motion.top) 0.0 else 10.0
+        val floor = if (b[1] == 0.0) 10.0 else 0.0            // room for the mat's edge
         val scale = min(size.width / (width + 16), size.height / (height + 10 + floor)).toFloat()
         val centre = Pt((b[0] + b[2]) / 2, (b[1] - floor + max(b[3], b[1] + 96)) / 2)
         val canvas = size
@@ -67,43 +69,53 @@ class FigureRenderer(
     private fun DrawScope.figure(frame: MotionFrame) {
         val q = frame.pose
         val bones = Skeleton(q)
-        if (showsMat) mat(bones)
-        val farLeg = motion.order == Motion.DrawOrder.SIDE || motion.order == Motion.DrawOrder.TWIST
+        if (showsMat) mat(bones, q)
+        // The far side of the body is darker in a side view, and evens out as the figure turns to the viewer.
+        val farLeg = max(0.0, 1 - abs(q.hipTurn) / 0.6)
+        val farArm = max(0.0, 1 - abs(q.chestTurn) / 0.6)
         val legF = { leg(bones.legF, farLeg) }
-        val legN = { leg(bones.legN, false) }
-        val armF = { arm(bones.armF, motion.order == Motion.DrawOrder.SIDE) }
-        val armN = { arm(bones.armN, false) }
+        val legN = { leg(bones.legN, 0.0) }
+        val armF = { arm(bones.armF, farArm) }
+        val armN = { arm(bones.armN, 0.0) }
         val body = { torso(bones, q) }
         val face = { head(bones, q) }
-        val steps = when (motion.order) {
-            Motion.DrawOrder.SIDE ->
-                // Overhead arms go beside the ear, so they never hide the face.
-                if (bones.armN.end.y > bones.head.y + 12 && bones.head.y > bones.chest.y) listOf(armF, legF, body, legN, armN, face)
-                else listOf(armF, legF, body, face, legN, armN)
-            Motion.DrawOrder.FRONT -> listOf(legF, legN, body, face, armF, armN)
-            Motion.DrawOrder.TWIST ->
-                if (q.chestTurn < -0.4) listOf(armN, legF, body, face, legN, armF) else listOf(armF, legF, body, face, legN, armN)
-            Motion.DrawOrder.OPEN -> listOf(legF, legN, armF, armN, body, face)
+        // Overhead arms go beside the ear, so they never hide the face.
+        val overhead = bones.armN.end.y > bones.head.y + 12 && bones.head.y > bones.chest.y
+        val steps = when (frame.order) {
+            MotionKey.DrawOrder.SIDE ->
+                if (overhead) listOf(armF, legF, body, legN, armN, face) else listOf(armF, legF, body, face, legN, armN)
+            MotionKey.DrawOrder.FRONT ->
+                if (overhead && abs(q.chestTurn) < 0.7) listOf(armF, legF, legN, body, armN, face)
+                else listOf(legF, legN, body, face, armF, armN)
+            MotionKey.DrawOrder.TWIST ->
+                if (abs(q.chestTurn) > 0.4) listOf(armN, legF, body, face, legN, armF) else listOf(armF, legF, body, face, legN, armN)
+            MotionKey.DrawOrder.OPEN -> listOf(legF, legN, armF, armN, body, face)
         }
         steps.forEach { it() }
         if (feel > 0) glow(bones, q)
-        if (showsPath && frame.moving != null) path(frame.index, frame.moving)
+        if (showsPath && frame.moving != null && frame.key != null) path(frame.key, frame.moving)
     }
 
     // Stage
 
-    private fun DrawScope.mat(bones: Skeleton) {
-        val b = motion.box
-        if (motion.top) {
-            slab(b[0] - 2, 8.0, b[2] - b[0] + 4, 84.0, 9.0, 1.4f)
-            return
+    private fun DrawScope.mat(bones: Skeleton, q: FigurePose) {
+        val b = stage.box
+        val tilt = q.tilt
+        fun mix(a: Double, b: Double, k: Double) = a + (b - a) * k
+        var right = b[2] + 2
+        if (stage.wall != null && q.wall > 0) {
+            drawRect(palette.floor.copy(alpha = q.wall.toFloat().coerceAtMost(1f)), Offset(stage.wall.toFloat(), -8f), Size(7f, (b[3] + 10).toFloat()))
+            right = mix(right, stage.wall, q.wall)
         }
-        motion.wall?.let { drawRect(palette.floor, Offset(it.toFloat(), -8f), Size(7f, (b[3] + 10).toFloat())) }
-        val right = motion.wall ?: (b[2] + 2)
-        slab(b[0] - 2, -7.0, right - b[0] + 2, 7.0, 3.5, 1f)
-        // A soft shadow under the hips grounds the figure.
-        val reach = min(26 + bones.pelvis.y * 0.12, min(bones.pelvis.x - b[0], right - bones.pelvis.x)).toFloat()
-        if (reach > 0) drawOval(palette.matEdge.copy(alpha = 0.55f), Offset(bones.pelvis.x.toFloat() - reach, -4.6f), Size(reach * 2, 4f))
+        // From the side the mat is a thin slab; seen from above it opens out.
+        slab(b[0] - 2, mix(-7.0, 26.0, tilt), right - b[0] + 2, mix(7.0, 84.0, tilt), mix(3.5, 9.0, tilt), (1 + 0.4 * tilt).toFloat())
+        if (tilt >= 0.2) return
+        // A soft shadow under the whole body grounds the figure; it is fainter the higher the hips are.
+        val xs = listOf(bones.pelvis.x, bones.chest.x, bones.legN.end.x, bones.legF.end.x)
+        val left = max(xs.min() - 14, b[0])
+        val far = min(xs.max() + 14, right)
+        drawOval(palette.matEdge.copy(alpha = (mix(0.65, 0.4, min(1.0, bones.pelvis.y / 90)) * (1 - tilt * 5)).toFloat().coerceIn(0f, 1f)),
+            Offset(left.toFloat(), -4.6f), Size(max(far - left, 1.0).toFloat(), 4f))
     }
 
     private fun DrawScope.slab(x: Double, y: Double, w: Double, h: Double, corner: Double, edge: Float) {
@@ -116,18 +128,18 @@ class FigureRenderer(
 
     // Body
 
-    private fun DrawScope.leg(l: Skeleton.Limb, far: Boolean) {
-        paint(hull(Ball(l.end, 4.2), Ball(l.tip, 2.9)), if (far) palette.skinFar else palette.skin)
+    private fun DrawScope.leg(l: Skeleton.Limb, far: Double) {
+        paint(hull(Ball(l.end, 4.2), Ball(l.tip, 2.9)), palette.skin, palette.skinFar, far)
         val path = hull(Ball(l.root, 8.8), Ball(l.joint, 6.4))
         path.addPath(hull(Ball(l.joint, 6.4), Ball(l.joint + (l.end - l.joint) * 0.32, 6.1), Ball(l.end, 3.9)))
-        paint(path, if (far) palette.legsFar else palette.legs)
+        paint(path, palette.legs, palette.legsFar, far)
     }
 
-    private fun DrawScope.arm(l: Skeleton.Limb, far: Boolean) {
+    private fun DrawScope.arm(l: Skeleton.Limb, far: Double) {
         val path = hull(Ball(l.root, 4.9), Ball(l.joint, 3.9))
         path.addPath(hull(Ball(l.joint, 3.9), Ball(l.end, 2.7)))
         path.addPath(hull(Ball(l.end, 2.9), Ball(l.tip, 2.2)))
-        paint(path, if (far) palette.skinFar else palette.skin)
+        paint(path, palette.skin, palette.skinFar, far)
     }
 
     private fun DrawScope.torso(b: Skeleton, q: FigurePose) {
@@ -164,23 +176,24 @@ class FigureRenderer(
         }) {
             paint(circle(-yaw * r * 0.80, r * (1.18 - 0.42 * abs(yaw)), r * 0.44), palette.hair)
             paint(circle(-yaw * r * 0.10, r * 0.08, r * 1.06), palette.hair)
-            val profile = abs(yaw) > 0.5
+            // Turning to the side, the nose comes out and the far eye goes out of sight, both gradually.
+            val profile = ((abs(yaw) - 0.35) / 0.3).coerceIn(0.0, 1.0)
             clipPath(circle(0.0, 0.0, r)) {
                 drawPath(circle(yaw * r * 0.46, -r * 0.30, r * 0.86), palette.skin)
             }
-            if (profile) drawPath(circle(yaw * r * 0.98, -r * 0.16, r * 0.15), palette.skin)
+            drawPath(circle(yaw * r * (0.80 + 0.18 * profile), -r * 0.16, r * 0.15), palette.skin.copy(alpha = profile.toFloat()))
             // Closed, calm eyes.
             clipPath(circle(0.0, 0.0, r)) {
                 for (side in doubleArrayOf(-1.0, 1.0)) {
-                    if (profile && side == (if (yaw > 0) -1.0 else 1.0)) continue
+                    val seen = (if (side == (if (yaw > 0) -1.0 else 1.0)) 1 - profile else 1.0).toFloat()
                     val x = yaw * r * 0.62 + side * r * 0.36 * (1 - abs(yaw) * 0.55)
                     val eye = Path().apply {
                         moveTo((x - r * 0.17).toFloat(), (-r * 0.12).toFloat())
                         quadraticTo(x.toFloat(), (-r * 0.32).toFloat(), (x + r * 0.17).toFloat(), (-r * 0.12).toFloat())
                     }
-                    drawPath(eye, palette.hair, style = Stroke(1.1f, cap = StrokeCap.Round))
-                    drawPath(circle(x + (if (profile) -yaw * r * 0.12 else side * r * 0.16), -r * 0.46, r * 0.14),
-                        palette.top.copy(alpha = 0.45f))
+                    drawPath(eye, palette.hair.copy(alpha = seen), style = Stroke(1.1f, cap = StrokeCap.Round))
+                    drawPath(circle(x + side * r * 0.16 * (1 - profile) - yaw * r * 0.12 * profile, -r * 0.46, r * 0.14),
+                        palette.top.copy(alpha = 0.45f * seen))
                 }
             }
         }
@@ -190,7 +203,7 @@ class FigureRenderer(
 
     /** A pulsing glow where the pose is felt. */
     private fun DrawScope.glow(b: Skeleton, q: FigurePose) {
-        for (spot in motion.feel.flatMap { spots(it, b, q) }) {
+        for (spot in zones.flatMap { spots(it, b, q) }) {
             val r = (spot.r * (0.92 + 0.12 * feel)).toFloat()
             val c = Offset(spot.c.x.toFloat(), spot.c.y.toFloat())
             val brush = Brush.radialGradient(
@@ -228,17 +241,14 @@ class FigureRenderer(
     }
 
     /** A dotted arrow along the path of whichever part of the body travels furthest. */
-    private fun DrawScope.path(index: Int, progress: Double) {
-        if (index == 0) return
-        val from = motion.keys[index - 1].figure
-        val to = motion.keys[index].figure
+    private fun DrawScope.path(key: MotionKey, progress: Double) {
         val parts = listOf<(Skeleton) -> Pt>(
             { it.armN.end }, { it.legN.end }, { it.armF.end }, { it.legF.end }, { it.pelvis }, { it.head })
-        val a = Skeleton(from)
-        val z = Skeleton(to)
+        val a = Skeleton(key.figure(0.0))
+        val z = Skeleton(key.figure)
         val part = parts.maxBy { (it(z) - it(a)).length }
         if ((part(z) - part(a)).length <= 14) return
-        val points = List(17) { part(Skeleton(FigurePose.mix(from, to, it / 16.0, !motion.top))) }
+        val points = List(17) { part(Skeleton(key.figure(it / 16.0))) }
         val fade = min(1.0, min(progress, 1 - progress) * 5)
         val color = palette.accent.copy(alpha = (0.85 * fade).toFloat())
         val line = Path().apply {
@@ -254,9 +264,10 @@ class FigureRenderer(
     // Shapes
 
     /** Every part clears a thin margin around itself, like the petals in the LahLah icons. */
-    private fun DrawScope.paint(path: Path, color: Color) {
+    private fun DrawScope.paint(path: Path, color: Color, farColor: Color = color, far: Double = 0.0) {
         drawPath(path, palette.gap, style = Stroke(GAP, join = StrokeJoin.Round))
         drawPath(path, color)
+        if (far > 0) drawPath(path, farColor.copy(alpha = far.toFloat()))
     }
 
     private fun circle(x: Double, y: Double, r: Double) = Path().apply {

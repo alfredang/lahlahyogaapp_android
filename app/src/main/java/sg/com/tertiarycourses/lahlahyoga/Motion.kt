@@ -13,85 +13,177 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * The yoga demos: a jointed figure moving through a few key poses. Mirrors Motion.swift in the iOS app, and
+ * The yoga demos and flows: a jointed figure moving through key poses. Mirrors Motion.swift in the iOS app, and
  * reads the same motions.json (written by the iOS repo's scripts/motion/build_motions.py).
+ *
+ * One key of a movement: the figure travels into it along a sampled curve, then may rest there.
  */
-class Motion(
-    val id: String,
-    val box: DoubleArray,        // minX, minY, maxX, maxY of the whole demo, in figure units
-    val top: Boolean,            // seen from above
-    val wall: Double?,
+class MotionKey(
+    val cue: String,
+    val move: Double,                    // seconds to get here from the key before
+    val hold: Double,                    // seconds of rest
     val order: DrawOrder,
-    val sides: Boolean,          // practised on both sides
-    val feel: List<FeelZone>,
-    val keys: List<MotionKey>,
+    private val end: DoubleArray,        // the figure once it is here
+    private val n: Int,                  // samples on the way
+    private val path: Array<DoubleArray?>,   // per channel, when it changes on the way; one extra sample at each end
 ) {
     enum class DrawOrder { SIDE, FRONT, TWIST, OPEN }
 
-    /** Seconds for the key poses to play once, without the way back. */
-    val entryTime = keys.withIndex().sumOf { (i, k) -> (if (i == 0) 0.0 else k.move) + k.hold }
-    val loopTime = entryTime + RESET_TIME
+    val figure = FigurePose(end)
 
-    /** The time at which key [index] is reached. */
-    fun timeOfKey(index: Int): Double {
-        var t = 0.0
-        keys.forEachIndexed { i, key ->
-            if (i > 0) t += key.move
-            if (i == index) return t
-            t += key.hold
+    /** The figure on its way here, at [p] from 0 to 1. */
+    fun figure(p: Double): FigurePose {
+        if (n <= 0 || p >= 1) return figure
+        val x = max(0.0, p) * n
+        val i = min(x.toInt(), n - 1)
+        val f = x - i
+        val c = end.copyOf()
+        for (channel in path.indices) {
+            val v = path[channel] ?: continue
+            // Catmull-Rom through the samples: no corners in the movement.
+            val a = v[i]; val b = v[i + 1]; val d = v[i + 2]; val e = v[i + 3]
+            c[channel] = b + 0.5 * f * (d - a + f * (2 * a - 5 * b + 4 * d - e + f * (3 * (b - d) + e - a)))
         }
-        return 0.0
+        return FigurePose(c)
     }
-
-    /** The figure at [time]. A loop returns to the start; otherwise the last pose is held, breathing. */
-    fun frame(time: Double, loops: Boolean = true): MotionFrame {
-        var t = max(0.0, time)
-        if (loops) t %= loopTime
-        for (i in keys.indices) {
-            val key = keys[i]
-            if (i > 0) {
-                if (t < key.move) {
-                    val p = t / key.move
-                    return MotionFrame(FigurePose.mix(keys[i - 1].figure, key.figure, p, !top), i, p)
-                }
-                t -= key.move
-            }
-            val last = i == keys.lastIndex
-            if (t < key.hold || (last && !loops)) {
-                val pose = if (!last) key.figure
-                else key.figure.copy(sl = key.figure.sl * (1 + 0.02 * sin(t * 2 * PI / BREATH_TIME) * min(1.0, t / 0.6)))
-                return MotionFrame(pose, i, null)
-            }
-            t -= key.hold
-        }
-        return MotionFrame(FigurePose.mix(keys.last().figure, keys[0].figure, min(1.0, t / RESET_TIME), !top), 0, null)
-    }
-
-    fun still(index: Int) = MotionFrame(keys[index].figure, index, null)
-    val finalFrame get() = still(keys.lastIndex)
 
     companion object {
-        const val RESET_TIME = 1.3
-        const val BREATH_TIME = 5.0
-
-        fun parse(json: String): List<Motion> = JSONArray(json).objects().map { o ->
-            Motion(
-                id = o.getString("id"), box = o.doubles("box"), top = o.getBoolean("top"),
-                wall = if (o.isNull("wall")) null else o.getDouble("wall"),
-                order = DrawOrder.valueOf(o.getString("order").uppercase()), sides = o.getBoolean("sides"),
-                feel = o.getJSONArray("feel").strings().map { FeelZone.valueOf(it.uppercase()) },
-                keys = o.getJSONArray("keys").objects().map {
-                    MotionKey(it.getString("cue"), it.getDouble("move"), it.getDouble("hold"), FigurePose.parse(it))
-                },
-            )
+        fun parse(o: JSONObject): MotionKey {
+            val path = arrayOfNulls<DoubleArray>(FigurePose.CHANNELS)
+            val columns = o.getJSONObject("path")
+            for (k in columns.keys()) path[k.toInt()] = columns.doubles(k)
+            return MotionKey(o.getString("cue"), o.getDouble("move"), o.getDouble("hold"),
+                DrawOrder.valueOf(o.getString("order").uppercase()), o.doubles("end"), o.getInt("n"), path)
         }
     }
 }
 
-class MotionKey(val cue: String, val move: Double, val hold: Double, val figure: FigurePose)
+/** What the figure stands on, and how much of it is in the picture. */
+class Stage(
+    val box: DoubleArray,                // minX, minY, maxX, maxY in figure units
+    val wall: Double?,                   // x of a wall, when one is used
+)
 
-/** [moving] runs 0…1 while the figure moves into key [index]. */
-class MotionFrame(val pose: FigurePose, val index: Int, val moving: Double?)
+/** One yoga demo. */
+class Motion(
+    val id: String,
+    val stage: Stage,
+    val sides: Boolean,                  // practised on both sides
+    val feel: List<FeelZone>,
+    val keys: List<MotionKey>,
+) {
+    /** Seconds for the key poses to play once, without the way back. */
+    val entryTime = keys.sumOf { it.move + it.hold }
+    val loopTime = entryTime + keys.sumOf { it.move } / RETURN_SPEED
+
+    /** The time at which key [index] is reached. */
+    fun timeOfKey(index: Int) = keys.take(index).sumOf { it.move + it.hold } + keys[index].move
+
+    /** The figure at [time]. A loop goes back the way it came; otherwise the last pose is held, breathing. */
+    fun frame(time: Double, loops: Boolean = true): MotionFrame {
+        var t = max(0.0, time)
+        if (loops) t %= loopTime
+        if (!loops || t < entryTime) return MotionFrame.play(keys, t, if (loops) entryTime else Double.POSITIVE_INFINITY)
+        t = (t - entryTime) * RETURN_SPEED
+        for (key in keys.asReversed()) {
+            if (t < key.move) return MotionFrame(key.figure(1 - t / key.move), 0, key.order)
+            t -= key.move
+        }
+        return still(0)
+    }
+
+    fun still(index: Int) = MotionFrame(keys[index].figure, index, keys[index].order)
+    val finalFrame get() = still(keys.lastIndex)
+
+    companion object {
+        /** The way back retraces the way in, a little quicker. */
+        const val RETURN_SPEED = 1.35
+        const val BREATH_TIME = 5.0
+    }
+}
+
+/** A whole flow as one unbroken movement. Each step starts from where the step before it ended. */
+class FlowMotion(val id: String, val stage: Stage, val steps: List<Step>) {
+    class Step(
+        val pose: String,
+        val other: Boolean,              // on the other side of the body
+        val stage: Stage,                // around the finished pose, for its picture
+        val keys: List<MotionKey>,
+    ) {
+        /** Seconds to move into the pose. */
+        val entryTime = keys.sumOf { it.move } + keys.dropLast(1).sumOf { it.hold }
+        val finalFrame get() = MotionFrame(keys.last().figure, keys.lastIndex, keys.last().order)
+
+        /** The figure [time] seconds into a step that lasts [length] seconds. */
+        fun frame(time: Double, length: Double) = MotionFrame.play(keys, max(0.0, time), length)
+    }
+
+    /** Ends in the figure it starts with, so a preview can go round without a break. */
+    val seamless = steps.first().keys.first().figure.c.zip(steps.last().finalFrame.pose.c).all { (a, b) -> abs(a - b) < 1 }
+
+    /** The flow without the long holds, for previews. */
+    val previewTime = steps.sumOf { it.entryTime + PREVIEW_HOLD }
+
+    fun preview(time: Double): MotionFrame {
+        var t = max(0.0, time) % previewTime
+        for (step in steps) {
+            val length = step.entryTime + PREVIEW_HOLD
+            if (t < length) return step.frame(t, length)
+            t -= length
+        }
+        return steps[0].finalFrame
+    }
+
+    companion object { const val PREVIEW_HOLD = 1.1 }
+}
+
+/** The content of motions.json. */
+class Motions(json: String) {
+    val demos: List<Motion>
+    val flows: List<FlowMotion>
+
+    init {
+        fun JSONObject.wall() = if (isNull("wall")) null else getDouble("wall")
+        fun JSONObject.keyList() = getJSONArray("keys").objects().map(MotionKey::parse)
+        val root = JSONObject(json)
+        demos = root.getJSONArray("demos").objects().map { o ->
+            Motion(o.getString("id"), Stage(o.doubles("box"), o.wall()), o.getBoolean("sides"),
+                o.getJSONArray("feel").strings().map { FeelZone.valueOf(it.uppercase()) }, o.keyList())
+        }
+        flows = root.getJSONArray("flows").objects().map { o ->
+            FlowMotion(o.getString("id"), Stage(o.doubles("box"), o.wall()), o.getJSONArray("steps").objects().map {
+                FlowMotion.Step(it.getString("pose"), it.getBoolean("other"), Stage(it.doubles("box"), o.wall()), it.keyList())
+            })
+        }
+    }
+}
+
+/** [index] is the key being shown or moved into; [moving] runs 0…1 on the way into [key]. */
+class MotionFrame(
+    val pose: FigurePose, val index: Int, val order: MotionKey.DrawOrder, val moving: Double? = null, val key: MotionKey? = null,
+) {
+    companion object {
+        /** Plays keys once and holds the last one, breathing, until [length]. */
+        fun play(keys: List<MotionKey>, time: Double, length: Double): MotionFrame {
+            var t = time
+            var start = 0.0
+            for (i in keys.indices) {
+                val key = keys[i]
+                if (t < key.move) {
+                    val p = t / key.move
+                    return MotionFrame(key.figure(p), i, if (p < 0.5 && i > 0) keys[i - 1].order else key.order, p, key)
+                }
+                t -= key.move
+                start += key.move
+                val last = i == keys.lastIndex
+                if (t < key.hold || last) return MotionFrame(key.figure.breathing(t, if (last) length - start else key.hold), i, key.order)
+                t -= key.hold
+                start += key.hold
+            }
+            return MotionFrame(keys[0].figure, 0, keys[0].order)
+        }
+    }
+}
 
 /** Where a pose is felt; drawn as a warm glow on the figure. */
 enum class FeelZone(val title: String) {
@@ -111,46 +203,56 @@ fun direction(degrees: Double) = Pt(sin(degrees * PI / 180), cos(degrees * PI / 
 fun across(degrees: Double) = Pt(cos(degrees * PI / 180), -sin(degrees * PI / 180))
 
 /**
- * The figure's controls: hips, spine and head angles, and targets for hands and feet. Angles are degrees from
- * "up", clockwise. `n` is the limb near the viewer, `f` the far one.
+ * The figure's controls, as the row of numbers in motions.json (`CH` in the iOS repo's motion_engine.py). Angles are
+ * degrees from "up", clockwise. `n` is the limb near the viewer, `f` the far one.
  */
-data class FigurePose(
-    val p: Pt, val s1: Double, val s2: Double, val sl: Double, val h: Double, val yaw: Double,
-    val hipTurn: Double, val chestTurn: Double,
-    val hn: Pt, val hf: Pt, val en: Double, val ef: Double, val gn: Double, val gf: Double,
-    val an: Pt, val af: Pt, val kn: Double, val kf: Double, val fn: Double, val ff: Double, val fl: Double,
-    val arcN: Double, val arcF: Double,   // how far each hand swings out on the way here, round the shoulder
-) {
-    companion object {
-        fun parse(o: JSONObject): FigurePose {
-            fun pt(k: String) = o.doubles(k).let { Pt(it[0], it[1]) }
-            val s = o.doubles("s"); val t = o.doubles("t")
-            return FigurePose(
-                pt("p"), s[0], s[1], o.getDouble("sl"), o.getDouble("h"), o.getDouble("yaw"), t[0], t[1],
-                pt("hn"), pt("hf"), o.getDouble("en"), o.getDouble("ef"), o.getDouble("gn"), o.getDouble("gf"),
-                pt("an"), pt("af"), o.getDouble("kn"), o.getDouble("kf"), o.getDouble("fn"), o.getDouble("ff"),
-                o.getDouble("fl"), o.doubles("arc")[0], o.doubles("arc")[1],
-            )
-        }
+class FigurePose(val c: DoubleArray) {
+    val p get() = Pt(c[0], c[1])         // centre of the hips
+    val s1 get() = c[2]                  // lower and upper spine angles
+    val s2 get() = c[3]
+    val sl get() = c[4]                  // spine length factor (breath, leaning towards the viewer)
+    val h get() = c[5]                   // head angle
+    val yaw get() = c[6]                 // 1 looks right, 0 at the viewer, -1 left
+    val hipTurn get() = c[7]             // how far hips and shoulders face the viewer
+    val chestTurn get() = c[8]
+    val hn get() = Pt(c[9], c[10])
+    val hf get() = Pt(c[11], c[12])
+    val en get() = c[13]
+    val ef get() = c[14]
+    val gn get() = c[15]                 // hand angles
+    val gf get() = c[16]
+    val an get() = Pt(c[17], c[18])
+    val af get() = Pt(c[19], c[20])
+    val kn get() = c[21]
+    val kf get() = c[22]
+    val fn get() = c[23]                 // foot angles
+    val ff get() = c[24]
+    val fl get() = c[25]                 // foot length factor
+    val tilt get() = c[26]               // 0 seen from the side, 1 from above
+    val wall get() = c[27]               // how visible the wall is
 
-        fun mix(a: FigurePose, b: FigurePose, time: Double, steps: Boolean): FigurePose {
-            val e = time * time * time * (time * (time * 6 - 15) + 10)
-            fun v(x: Double, y: Double) = x + (y - x) * e
-            fun pt(x: Pt, y: Pt) = Pt(v(x.x, y.x), v(x.y, y.y))
-            fun angle(x: Double, y: Double) = x + (y - x).IEEErem(360.0) * e
-            // A foot that travels along the floor is lifted a little, like a real step.
-            fun foot(x: Pt, y: Pt): Pt {
-                val r = pt(x, y)
-                return if (steps && x.y < 14 && y.y < 14) r.copy(y = r.y + min(9.0, abs(y.x - x.x) * 0.16) * sin(PI * e)) else r
-            }
-            fun hand(x: Pt, y: Pt, arc: Double) = pt(x, y).let { it.copy(x = it.x + arc * sin(PI * e)) }
-            return FigurePose(
-                pt(a.p, b.p), angle(a.s1, b.s1), angle(a.s2, b.s2), v(a.sl, b.sl), angle(a.h, b.h), v(a.yaw, b.yaw),
-                v(a.hipTurn, b.hipTurn), v(a.chestTurn, b.chestTurn),
-                hand(a.hn, b.hn, b.arcN), hand(a.hf, b.hf, b.arcF), v(a.en, b.en), v(a.ef, b.ef), angle(a.gn, b.gn), angle(a.gf, b.gf),
-                foot(a.an, b.an), foot(a.af, b.af), v(a.kn, b.kn), v(a.kf, b.kf), angle(a.fn, b.fn), angle(a.ff, b.ff),
-                v(a.fl, b.fl), b.arcN, b.arcF,
-            )
+    /** The chest rises and falls; the breath fades in after arriving and out before leaving. */
+    fun breathing(t: Double, rest: Double): FigurePose {
+        if (rest <= 1.5) return this
+        val strength = min(1.0, min(t / 1.2, max(0.0, rest - t) / 1.2))
+        val breath = sin(t * 2 * PI / Motion.BREATH_TIME) * strength
+        val q = c.copyOf()
+        q[4] *= 1 + 0.02 * breath
+        q[5] -= 1.2 * breath * yaw
+        return FigurePose(q)
+    }
+
+    companion object {
+        const val CHANNELS = 28
+        private val ANGLES = setOf(2, 3, 5, 15, 16, 23, 24)
+
+        /** Part of the way from one figure to another, for jumps the user asks for. */
+        fun mix(a: FigurePose, b: FigurePose, p: Double): FigurePose {
+            val e = p * p * (3 - 2 * p)
+            return FigurePose(DoubleArray(CHANNELS) { i ->
+                val d = b.c[i] - a.c[i]
+                a.c[i] + (if (i in ANGLES) d.IEEErem(360.0) else d) * e
+            })
         }
     }
 }

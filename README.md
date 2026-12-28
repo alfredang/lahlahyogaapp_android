@@ -10,9 +10,9 @@ The iOS app is [lahlahyogaapp](https://github.com/alfredang/lahlahyogaapp), also
 
 ## Features
 
-- **24 animated poses.** A figure moves step by step into each pose. Slow it down, pause it, switch sides, or tap a picture to jump to a step.
+- **27 animated poses.** A figure moves step by step into each pose. Slow it down, pause it, switch sides, or tap a picture to jump to a step.
 - **Feel it here.** A warm glow shows where each pose is felt.
-- **6 timed flows**, from 3 to 6 minutes, each with a moving preview and a picture board of its poses.
+- **6 timed flows**, from 3 to 6 minutes. Each is one unbroken movement: every step starts from the pose before it, on both sides of the body.
 - **Guided session.** The figure enters each pose, holds it and breathes until the time is up. The screen stays on.
 - **Light, dark or system theme**, and layouts for phones and tablets.
 - **Private.** It asks for no permissions and works offline, with no account, ads or tracking.

@@ -1,7 +1,5 @@
 package sg.com.tertiarycourses.lahlahyoga
 
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,13 +34,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -51,8 +49,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.max
 
 @Composable
 fun FlowsScreen(library: Library, onOpen: (Flow) -> Unit) {
@@ -114,11 +114,11 @@ fun FlowScreen(flow: Flow, onBack: () -> Unit, onStart: () -> Unit) {
             itemsIndexed(flow.steps) { i, step ->
                 Column(
                     Modifier.fillMaxWidth().card().padding(10.dp)
-                        .clearAndSetSemantics { contentDescription = "${i + 1}. ${step.pose.name}, ${step.seconds} seconds" },
+                        .clearAndSetSemantics { contentDescription = "${i + 1}. ${step.title}, ${step.seconds} seconds" },
                     Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally,
                 ) {
-                    StillFigure(step.pose.motion, Modifier.fillMaxWidth().height(if (tablet) 130.dp else 82.dp))
-                    Text(step.pose.name.replace("-", "-\u200B"), Modifier.heightIn(min = 34.dp), Theme.ink, 13.sp, fontWeight = FontWeight.SemiBold,
+                    StepFigure(flow.motion.steps[i], Modifier.fillMaxWidth().height(if (tablet) 130.dp else 82.dp))
+                    Text(step.title.replace("-", "-\u200B"), Modifier.heightIn(min = 34.dp), Theme.ink, 13.sp, fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center, lineHeight = 16.sp, maxLines = 2)
                     Text(formatTime(step.seconds), color = Theme.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
@@ -132,19 +132,30 @@ fun FlowScreen(flow: Flow, onBack: () -> Unit, onStart: () -> Unit) {
 /** Guided session: the figure moves into each pose, holds it and breathes with you until the time is up. */
 @Composable
 fun SessionScreen(flow: Flow, startAt: Double = 0.0, tree: Motion, onClose: () -> Unit) {
-    var session by remember { mutableStateOf(Session(flow).advance(startAt)) }
+    // Changes at every frame, so only drawing code reads it directly; the rest goes through derived values.
+    val state = remember { mutableStateOf(Session(flow).advance(startAt)) }
+    val index by remember { derivedStateOf { state.value.index } }
+    val running by remember { derivedStateOf { state.value.running } }
+    val finished by remember { derivedStateOf { state.value.finished } }
+    val remaining by remember { derivedStateOf { state.value.remaining } }
+    val glide = remember { Glide() }
     val still = LocalContext.current.reducesMotion()
     val view = LocalView.current
     // The user is on the mat, not touching the phone: keep the demo visible.
-    DisposableEffect(session.finished) {
-        view.keepScreenOn = !session.finished
+    DisposableEffect(finished) {
+        view.keepScreenOn = !finished
         onDispose { view.keepScreenOn = false }
     }
-    OnFrame(session.running && !session.finished) { session = session.advance(it) }
+    OnFrame(running && !finished) { state.value = state.value.advance(it); glide.advance(it) }
+    // Next and Previous move the figure over from where it is, and carry on playing.
+    fun jump(change: (Session) -> Session) {
+        glide.start(glide.apply(state.value.frame).pose)
+        state.value = change(state.value).copy(running = true)
+    }
 
     Box(Modifier.fillMaxSize().background(Theme.background).statusBarsPadding().navigationBarsPadding(), Alignment.TopCenter) {
         val frame = Modifier.widthIn(max = 720.dp).fillMaxSize().padding(16.dp)
-        if (session.finished) {
+        if (finished) {
             val now = rememberNow()
             Column(frame, Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
                 Spacer(Modifier.weight(1f))
@@ -155,56 +166,54 @@ fun SessionScreen(flow: Flow, startAt: Double = 0.0, tree: Motion, onClose: () -
                 EmberButton("Done", onClick = onClose)
             }
         } else Column(frame, Arrangement.spacedBy(14.dp)) {
-            val pose = session.step.pose
-            val motion = pose.motion
-            val held = session.elapsed - motion.timeOfKey(motion.keys.lastIndex)
+            val step = flow.steps[index]
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Box(Modifier.padding(end = 6.dp)) { RoundButton(Icons.Filled.Close, "End session", 44.dp, Theme.card, onClick = onClose) }
                 flow.steps.indices.forEach { i ->
-                    val done = when { i < session.index -> 1f; i == session.index -> session.progress.toFloat(); else -> 0f }
-                    Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(Theme.hairline)) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(done).background(Theme.ember))
-                    }
+                    val done = Theme.ember
+                    Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(Theme.hairline).drawBehind {
+                        val part = if (i < index) 1f else if (i == index) state.value.progress.toFloat() else 0f
+                        drawRect(done, size = size.copy(width = size.width * part))
+                    })
                 }
             }
             Column(
                 Modifier.fillMaxWidth().weight(1f).card().padding(16.dp)
-                    .clearAndSetSemantics { contentDescription = pose.steps.joinToString(" ") },
+                    .clearAndSetSemantics { contentDescription = step.pose.steps.joinToString(" ") },
                 Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally,
             ) {
-                Crossfade(session.index, Modifier.weight(1f).fillMaxWidth(), tween(400), label = "pose") { i ->
-                    val m = flow.steps[i].pose.motion
-                    Figure(m, Modifier.fillMaxSize(), showsPath = true) {
-                        // The pose that is fading out stays as it was held.
-                        if (still || i != session.index) m.finalFrame else m.frame(session.elapsed, loops = false)
+                Figure(flow.motion.stage, Modifier.weight(1f).fillMaxWidth(), showsPath = true) {
+                    if (still) state.value.movement.finalFrame else glide.apply(state.value.frame)
+                }
+                val cue by remember { derivedStateOf {
+                    val session = state.value
+                    when {
+                        session.held <= 0 && !still -> session.movement.keys[session.frame.index].cue
+                        // The figure's chest rises for half a breath and falls for the other half.
+                        (max(0.0, session.held) / Motion.BREATH_TIME + 0.25) % 1 < 0.5 -> "Breathe in"
+                        else -> "Breathe out"
                     }
-                }
-                val cue = when {
-                    held <= 0 -> motion.keys[motion.frame(session.elapsed, loops = false).index].cue
-                    // The figure's chest rises for half a breath and falls for the other half.
-                    (held / Motion.BREATH_TIME + 0.25) % 1 < 0.5 -> "Breathe in"
-                    else -> "Breathe out"
-                }
+                } }
                 Text(cue, color = Theme.accent, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             }
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(pose.name, color = Theme.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text(formatTime(session.remaining), color = Theme.ink, fontSize = 48.sp, fontWeight = FontWeight.Bold)
+                    Text(step.title, color = Theme.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(formatTime(remaining), color = Theme.ink, fontSize = 48.sp, fontWeight = FontWeight.Bold)
                 }
-                session.next?.let {
-                    Column(Modifier.clearAndSetSemantics { contentDescription = "Next: ${it.pose.name}" },
+                flow.steps.getOrNull(index + 1)?.let {
+                    Column(Modifier.clearAndSetSemantics { contentDescription = "Next: ${it.title}" },
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        StillFigure(it.pose.motion, Modifier.size(84.dp, 62.dp), showsMat = false)
+                        StepFigure(flow.motion.steps[index + 1], Modifier.size(84.dp, 62.dp), showsMat = false)
                         Text("Next", color = Theme.mutedInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-                RoundButton(Icons.Filled.FastRewind, "Previous pose", 60.dp, Theme.card, iconSize = 28.dp) { session = session.back() }
-                RoundButton(if (session.running) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (session.running) "Pause" else "Resume",
-                    76.dp, Theme.ember, Theme.onEmber, 38.dp) { session = session.copy(running = !session.running) }
-                RoundButton(Icons.Filled.FastForward, "Next pose", 60.dp, Theme.card, iconSize = 28.dp) { session = session.skip() }
+                RoundButton(Icons.Filled.FastRewind, "Previous pose", 60.dp, Theme.card, iconSize = 28.dp) { jump { it.back() } }
+                RoundButton(if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (running) "Pause" else "Resume",
+                    76.dp, Theme.ember, Theme.onEmber, 38.dp) { state.value = state.value.let { it.copy(running = !it.running) } }
+                RoundButton(Icons.Filled.FastForward, "Next pose", 60.dp, Theme.card, iconSize = 28.dp) { jump { it.skip() } }
             }
         }
     }
